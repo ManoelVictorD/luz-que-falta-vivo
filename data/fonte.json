@@ -1,0 +1,9 @@
+{
+  "projeto": "luz-que-falta-vivo",
+  "tipo": "BI & Dashboards",
+  "dor": "Falta de luz média de dezembro de 2026 acima de 242 mil unidades por dia, alta de 153%, e ninguém cruza ocorrência, espera e calor por distribuidora e lugar (nota do painel, análise de mercado de 27/12/2026).",
+  "atualizado_em": "2026-12-31",
+  "valido_ate": "2027-01-30",
+  "recorte": "Fatos da nota do painel e da analise de mercado de 27/12/2026. O que a fonte nao publica e null ou nao publicado, nunca zero inventado.",
+  "linha_panel": 3982
+}

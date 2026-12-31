@@ -1,0 +1,11 @@
+{
+  "projeto": "luz-que-falta-vivo",
+  "layout": "dashboard",
+  "paleta": [
+    "#0d1b2a",
+    "#ffb703",
+    "#4cc9f0"
+  ],
+  "tipografia": "'Segoe UI', sans-serif",
+  "tipo_modelo": "referencia do tipo"
+}

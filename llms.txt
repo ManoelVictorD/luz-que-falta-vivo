@@ -1,0 +1,4 @@
+# Luz que falta vivo
+
+Dashboard completo de falta de luz: KPIs com variação, filtros cruzados, série temporal, ranking por distribuidora e região, território, tabela exportável e metodologia declarada.
+Fonte e recorte em data/fonte.json. Licença MIT.
