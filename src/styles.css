@@ -35,3 +35,14 @@ footer{padding:1.2rem;text-align:center;opacity:.85} .oculto{display:none}
 canvas,img{max-width:100%;height:auto;display:block}
 .card{min-width:0;overflow-wrap:break-word}
 table{display:block;overflow-x:auto}
+
+/* CLS (auditoria especializada 2027-01-01): o dashboard e montado
+   pelo JS dentro de #app; reserva a altura final medida por faixa
+   de largura para o card e o rodape abaixo nascerem na posicao
+   final (era 0,5441 em mobile-390 e alto nas 10 larguras). */
+#app{min-height:81rem}
+@media (max-width:900px){#app{min-height:101rem}}
+@media (max-width:640px){#app{min-height:98rem}}
+@media (max-width:520px){#app{min-height:126rem}}
+@media (max-width:400px){#app{min-height:130.5rem}}
+@media (max-width:360px){#app{min-height:151.5rem}}
