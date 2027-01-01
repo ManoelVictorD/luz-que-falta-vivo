@@ -1,0 +1,32 @@
+name: Monitoramento (uptime)
+on:
+  schedule: [{cron: "12 * * * *"}]
+  workflow_dispatch: {}
+concurrency: {group: "uptime-${{ github.ref }}", cancel-in-progress: true}
+permissions: {contents: read, issues: write}
+jobs:
+  uptime:
+    name: uptime
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Dashboard publicado responde e mostra os filtros
+        run: |
+          html=$(curl -s --max-time 15 https://manoelvictord.github.io/luz-que-falta-vivo/)
+          echo "$html" | grep -q "Luz que falta vivo" || { echo "titulo do dashboard ausente"; exit 1; }
+          echo "$html" | grep -q "Content-Security-Policy" || { echo "CSP via meta ausente"; exit 1; }
+          echo "$html" | grep -q "src/dashboard.js" || { echo "script do dashboard nao referenciado"; exit 1; }
+      - name: security.txt publicado responde com contato
+        run: |
+          corpo=$(curl -s --max-time 15 https://manoelvictord.github.io/luz-que-falta-vivo/.well-known/security.txt)
+          echo "$corpo" | grep -q "^Contact:" || { echo "security.txt sem Contact"; exit 1; }
+          echo "$corpo" | grep -q "^Expires:" || { echo "security.txt sem Expires"; exit 1; }
+      - name: Abrir issue de alerta se cair
+        if: failure()
+        env: {GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}"}
+        run: |
+          titulo="Monitoramento: Luz que falta vivo fora do ar"
+          abertas=$(gh issue list --repo "$GITHUB_REPOSITORY" --search "$titulo in:title state:open" --json number --jq length)
+          if [ "$abertas" = "0" ]; then
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$titulo" --body "O uptime do dashboard falhou em $(date -u +%Y-%m-%dT%H:%M:%SZ). Conferir o Pages, o workflow Deploy Pages e o security.txt publicado. Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          fi

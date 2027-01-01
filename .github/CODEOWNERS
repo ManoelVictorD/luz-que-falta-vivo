@@ -1,1 +1,12 @@
-* @ManoelVictorD
+# Quem revisa o que neste dashboard de falta de luz.
+# Workflows sao superficie de seguranca: mudanca neles passa pelo dono.
+/.github/workflows/ @ManoelVictorD
+/.github/actions/ @ManoelVictorD
+# Caminhos de agente e IDE (A70): plantio futuro exige revisao do dono.
+/.claude/ @ManoelVictorD
+/.gemini/ @ManoelVictorD
+/.cursor/ @ManoelVictorD
+/.vscode/ @ManoelVictorD
+# Dados e nucleo do dashboard: fonte e regra de agregacao sob revisao.
+/data/ @ManoelVictorD
+/src/ @ManoelVictorD

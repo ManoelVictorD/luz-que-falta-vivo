@@ -2,9 +2,10 @@
 // média acima de 242 mil unidades por dia em dezembro de 2026, alta de 153%,
 // mais de 320 mil na noite de Natal e espera média de sete horas (Aneel).
 // Distribuidoras são rotulos genericos de demonstração, não dado oficial por empresa.
+/** @type {[string, number][]} */
 const REGIOES=[["Sudeste",0.42],["Nordeste",0.24],["Sul",0.16],["Centro-Oeste",0.10],["Norte",0.08]];
 const DISTRIBUIDORAS=["Distribuidora A","Distribuidora B","Distribuidora C"];
-function gerar(){ const rows=[]; let seed=7; const rnd=()=>{seed=(seed*1103515245+12345)%2147483648; return seed/2147483648;};
+function gerar(){ /** @type {any[]} */ const rows=[]; let seed=7; const rnd=()=>{seed=(seed*1103515245+12345)%2147483648; return seed/2147483648;};
  for(let dia=1;dia<=31;dia++){ const totalDia=dia===25?325000:225000+Math.round(rnd()*45000)+dia*500;
   for(const [região,parte] of REGIOES){ for(let d=0;d<3;d++){ const unidades=Math.round(totalDia*parte*(d===0?0.5:d===1?0.32:0.18));
    rows.push({data:"2026-12-"+String(dia).padStart(2,"0"),distribuidora:DISTRIBUIDORAS[d],região,unidades_sem_luz:unidades,espera_horas:Math.round((5.5+rnd()*3.5)*10)/10,temperatura:Math.round((29+rnd()*7)*10)/10,ocorrências:Math.max(1,Math.round(unidades/420))}); } } }

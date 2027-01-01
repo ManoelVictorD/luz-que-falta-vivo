@@ -14,11 +14,94 @@ jobs:
         with: {persist-credentials: false}
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with: {node-version: 24.24.0}
-      - run: npm test
+      - run: npm ci --ignore-scripts
+      - run: npm run test:coverage
+      - run: npm run typecheck
       - run: npm run lint
       - run: npm run check:frescor
       - run: npm run fuzz
       - run: npm run perf-budget
       - run: npm run links
       - run: npm run design-lint
-      - run: python3 -m compileall -q scripts src 2>/dev/null || true
+      - run: npm run contrato-dados
+      - name: Links integros da vitrine (A174)
+        run: npm run links:self-test && npm run falha-rede && npm run links
+
+  gate-visual:
+    name: gate-visual
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with: {node-version: 24.24.0}
+      - run: npm ci --ignore-scripts
+      - name: Confirmar Chrome do runner para o console-check
+        run: command -v google-chrome || command -v chromium || command -v chromium-browser
+      - name: Console silencioso, axe e regressao visual (console-check)
+        env: {CHROMIUM_EXECUTABLE: /usr/bin/google-chrome}
+        run: npm run qa-visual
+      - name: Guardar diff visual em caso de falha
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: diff-visual-luz
+          path: |
+            tests/visual/diff-*.png
+            tests/visual/atual-*.png
+          if-no-files-found: ignore
+          retention-days: 30
+  dependencias:
+    name: dependencias
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with: {node-version: 24.24.0}
+      - run: npm ci --ignore-scripts
+      - name: Auditoria de dependencias (npm audit)
+        run: npm audit --audit-level=high
+  sbom:
+    name: sbom
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions: {contents: read, actions: read}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with: {node-version: 24.24.0}
+      - run: npm ci --ignore-scripts
+      - name: Gerar SBOM CycloneDX das dependencias do dashboard
+        run: npm sbom --sbom-format cyclonedx > sbom.cdx.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with: {name: sbom-cyclonedx, path: sbom.cdx.json, retention-days: 90}
+  socket:
+    name: socket
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with: {node-version: 24.24.0}
+      - name: Socket Firewall gratuito sobre a instalacao
+        uses: SocketDev/action@ba6de6cc0565af1f42295590380973573297e31f # v1.3.2
+        with: {mode: firewall-free}
+      - run: sfw npm ci --ignore-scripts
+  lockfile:
+    name: lockfile
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with: {persist-credentials: false}
+      - name: Instalar gh actions-lock
+        run: gh extension install github/gh-actions-lock --pin v0.5.1
+        env: {GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}"}
+      - name: Verificar actions.lock
+        run: gh actions-lock --verify
+        env: {GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}"}

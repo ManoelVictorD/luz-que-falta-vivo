@@ -13,7 +13,9 @@ Falta de luz média de dezembro de 2026 acima de 242 mil unidades por dia, alta 
 Abra a demonstração em https://manoelvictord.github.io/luz-que-falta-vivo/ ou rode localmente:
 
 ```bash
-npm test
+npm ci --ignore-scripts
+npm run test:coverage
+npm run contrato-dados
 npm run build
 ```
 
@@ -22,6 +24,14 @@ Tipo do programa diário: BI & Dashboards. Tudo roda localmente, sem conta e sem
 ## Fonte, recorte e frescor
 
 Fatos, fonte e data em `data/fonte.json`, atualizado em 31/12/2026 e válido até 30/01/2027. O script `npm run check:frescor` reprova depois do vencimento. O que a fonte não pública aparece como não publicado ou null, nunca como zero inventado.
+
+## Verificação
+
+Suíte de 23 testes com coverage e threshold, mutação dirigida 6 de 6,
+contrato de dados das 465 linhas, fuzz de 3000 entradas, typecheck,
+axe e regressão visual nos três tamanhos em `scripts/qa-visual.mjs`.
+Matriz completa em `docs/MATRIZ-TESTES.md`, operação em
+`docs/RUNBOOK.md` e auditoria em `docs/AUDITORIA-ESPECIALIZADA.md`.
 
 ## Segurança
 

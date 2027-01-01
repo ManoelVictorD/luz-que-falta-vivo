@@ -48,7 +48,7 @@ function render(){ const rows=linhas(); app.replaceChildren();
   const b=el("button",rótulo,estado.aba===id?"":"sec"); b.setAttribute("aria-pressed",String(estado.aba===id));
   b.addEventListener("click",()=>{ estado.aba=id; render(); }); abas.append(b); }
  app.append(abas);
- if(!rows.length){ const vazio=el("section",undefined,"card"); vazio.append(el("h2","Nenhum dado neste recorte"),el("p","Estado vazio: ajuste os filtros para voltar a ver dados. Nenhum número foi inventado para preencher a tela.")); app.append(vazio); return; }
+ if(!rows.length){ const vazio=el("section",undefined,"card"); vazio.setAttribute("role","status"); const voltar=el("button","Limpar filtros e ver tudo","sec"); voltar.addEventListener("click",()=>{ for(const d of DIMENSOES) estado.filtros[d.id]="todas"; estado.detalhe=null; render(); }); vazio.append(el("h2","Nenhum dado neste recorte"),el("p","Estado vazio: nenhum registro combina com os filtros escolhidos. Nenhum número foi inventado para preencher a tela."),voltar); app.append(vazio); return; }
  const seção=el("section",undefined,"card");
  if(estado.detalhe) seção.append(el("p","Detalhe aberto: "+estado.detalhe+" (drill-down aplicado aos filtros)"));
  if(estado.aba==="geral"){ seção.append(el("h2","Visão geral com narrativa"));
@@ -64,5 +64,7 @@ function render(){ const rows=linhas(); app.replaceChildren();
  if(estado.aba==="tabela"){ seção.append(tabela(rows));
   seção.append(el("h3","Qualidade, frescor e metodologia"),el("p","Fonte, recorte, validade e natureza dos dados em data/fonte.json. Série ilustrativa ancorada nos agregados publicados, rotulada como tal: serve para cruzar, filtrar e decidir o que pedir da fonte oficial, nunca como estatistica oficial nova. Frescor com gate que reprova ao vencer.")); }
  app.append(seção); }
-app.replaceChildren(el("p","Carregando dashboard..."));
-requestAnimationFrame(()=>{ try{ render(); }catch(e){ app.replaceChildren(el("p","Erro ao montar o dashboard. Recarregue a página; nenhum dado foi alterado.")); } });
+app.setAttribute("aria-busy","true"); app.replaceChildren(el("p","Carregando dashboard de falta de luz..."));
+function mostrarErro(){ app.setAttribute("aria-busy","false"); const caixa=el("section",undefined,"card"); caixa.setAttribute("role","alert"); const tentar=el("button","Tentar montar de novo","sec"); tentar.addEventListener("click",()=>{ try{ render(); }catch(e){ mostrarErro(); } }); caixa.append(el("h2","Erro ao montar o dashboard"),el("p","Algo falhou ao cruzar os filtros com a série. Nenhum dado foi alterado e nenhum número parcial foi mostrado como se fosse o total."),tentar); app.replaceChildren(caixa); }
+window.addEventListener("error",()=>{ if(!app.querySelector("section")) mostrarErro(); });
+requestAnimationFrame(()=>{ try{ render(); app.setAttribute("aria-busy","false"); }catch(e){ mostrarErro(); } });

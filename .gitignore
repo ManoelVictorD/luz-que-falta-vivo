@@ -1,0 +1,11 @@
+node_modules/
+dist/
+coverage/
+reports/
+.stryker-tmp/
+tests/visual/diff-*.png
+tests/visual/atual-*.png
+__pycache__/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
